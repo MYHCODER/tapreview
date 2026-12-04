@@ -1,0 +1,1526 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="TapReview" />
+  <meta name="theme-color" content="#08090b" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <title>TapReview</title>
+  <style>
+
+    :root{
+      --bg:#08090b;
+      --surface-1:#0c0e11;
+      --surface-2:#111318;
+      --surface-3:#171a20;
+      --surface-4:#1c1f26;
+      --line: rgba(255,255,255,.08);
+      --line-strong: rgba(255,255,255,.16);
+      --text:#f4f4f2;
+      --muted:#9a9fa8;
+      --faint:#666c75;
+      --accent:#67d9a0;
+      --accent-strong:#7fe3b0;
+      --accent-wash: rgba(103,217,160,.12);
+      --focus: rgba(141,156,255,.62);
+      --focus-wash: rgba(141,156,255,.12);
+      --danger:#ff8f99;
+      --danger-wash: rgba(255,143,153,.09);
+      --warn:#e8b64d;
+      --warn-wash: rgba(232,182,77,.1);
+      --r-lg:18px;
+      --r-md:13px;
+      --r-sm:11px;
+      --ease: cubic-bezier(.16,1,.3,1);
+      --content: 700px;
+      color-scheme: dark;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+        "Segoe UI", Inter, system-ui, sans-serif;
+    }
+
+    *{ box-sizing:border-box; }
+
+    html{
+      min-height:100%;
+      background:var(--bg);
+      -webkit-text-size-adjust:100%;
+    }
+
+    body{
+      margin:0;
+      min-height:100vh;
+      min-height:100dvh;
+      background:
+        radial-gradient(1200px 480px at 50% -12%, rgba(255,255,255,.035), transparent 60%),
+        var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+      overflow-x:hidden;
+      padding-top:env(safe-area-inset-top,0px);
+      padding-bottom:env(safe-area-inset-bottom,0px);
+    }
+
+    button, input{ font:inherit; }
+    button{ -webkit-tap-highlight-color:transparent; }
+    a{ color:inherit; }
+
+    :focus-visible{
+      outline:2px solid var(--focus);
+      outline-offset:2px;
+      border-radius:6px;
+    }
+
+    .shell{
+      width:min(var(--content), 100%);
+      margin:0 auto;
+      padding:
+        16px max(20px, env(safe-area-inset-left))
+        calc(40px + env(safe-area-inset-bottom))
+        max(20px, env(safe-area-inset-right));
+    }
+
+    @media (min-width:760px){
+      .shell{ padding-top:28px; }
+    }
+
+    /* ---------- App bar ---------- */
+    .appbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      height:44px;
+      margin-bottom:28px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:9px;
+      min-width:0;
+    }
+
+    .brandmark{
+      width:28px;
+      height:28px;
+      flex:0 0 auto;
+      display:grid;
+      place-items:center;
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:var(--surface-2);
+      color:var(--accent);
+    }
+
+    .brandmark svg{ width:14px; height:14px; stroke:currentColor; stroke-width:2; }
+
+    .brandname{
+      font-size:15px;
+      font-weight:680;
+      letter-spacing:-.02em;
+      color:var(--text);
+    }
+
+    .iconbtn{
+      height:38px;
+      min-width:38px;
+      padding:0 12px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      color:var(--muted);
+      background:transparent;
+      border:1px solid var(--line);
+      border-radius:var(--r-sm);
+      cursor:pointer;
+      transition:background 160ms var(--ease), border-color 160ms var(--ease), color 160ms var(--ease), transform 160ms var(--ease);
+    }
+
+    .iconbtn:hover{ background:var(--surface-3); border-color:var(--line-strong); color:var(--text); }
+    .iconbtn:active{ transform:scale(.96); }
+    .iconbtn svg{ width:15px; height:15px; stroke-width:1.9; }
+    .iconbtn span{ font-size:12px; font-weight:620; }
+
+    @media (max-width:420px){
+      .iconbtn span{ display:none; }
+      .iconbtn{ padding:0; width:38px; }
+    }
+
+    /* ---------- Settings drawer ---------- */
+    .settings{
+      display:none;
+      padding:18px;
+      margin-bottom:22px;
+      border:1px solid var(--line);
+      border-radius:var(--r-lg);
+      background:var(--surface-2);
+      animation:settleIn 180ms var(--ease) both;
+    }
+
+    .settings.show{ display:block; }
+
+    .settingsHead{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      margin-bottom:16px;
+    }
+
+    .eyebrow{
+      color:var(--faint);
+      font-size:11px;
+      font-weight:650;
+      letter-spacing:.02em;
+      text-transform:uppercase;
+    }
+
+    .settingsTitle{
+      margin-top:3px;
+      color:var(--text);
+      font-size:15px;
+      font-weight:650;
+      letter-spacing:-.01em;
+    }
+
+    .mini{
+      height:32px;
+      padding:0 11px;
+      border:1px solid var(--line);
+      border-radius:var(--r-sm);
+      color:var(--muted);
+      background:transparent;
+      font-size:11.5px;
+      font-weight:640;
+      cursor:pointer;
+      transition:background 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .mini:hover{ color:var(--text); background:var(--surface-3); border-color:var(--line-strong); }
+
+    .fieldLabel{
+      display:block;
+      margin:0 0 7px;
+      color:#b6bbc2;
+      font-size:12px;
+      font-weight:610;
+    }
+
+    .field{
+      width:100%;
+      height:46px;
+      padding:0 13px;
+      border:1px solid var(--line);
+      border-radius:var(--r-md);
+      color:var(--text);
+      background:var(--surface-1);
+      outline:none;
+      font-size:15px;
+      transition:background 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease);
+    }
+
+    .field::placeholder{ color:var(--faint); }
+
+    .field:focus{
+      background:var(--surface-3);
+      border-color:var(--focus);
+      box-shadow:0 0 0 3px var(--focus-wash);
+    }
+
+    .stack8 > * + *{ margin-top:8px; }
+    .stack10 > * + *{ margin-top:10px; }
+
+    .securityNote{
+      display:flex;
+      gap:8px;
+      align-items:flex-start;
+      margin-top:12px;
+      color:var(--faint);
+      font-size:11.5px;
+      line-height:1.45;
+    }
+
+    .securityNote svg{ width:14px; height:14px; flex:0 0 auto; margin-top:1px; stroke:var(--focus); }
+
+    /* ---------- Hero ---------- */
+    .hero{ padding:2px 0 22px; }
+
+    h1{
+      margin:0;
+      color:var(--text);
+      font-size:clamp(26px, 6vw, 31px);
+      line-height:1.15;
+      letter-spacing:-.035em;
+      font-weight:700;
+    }
+
+    .heroSub{
+      margin:6px 0 0;
+      color:var(--muted);
+      font-size:14.5px;
+      line-height:1.5;
+      max-width:460px;
+    }
+
+    /* ---------- Primary stage ---------- */
+    .stage{ position:relative; }
+
+    .stagePanel{
+      display:none;
+    }
+
+    .stagePanel.active{
+      display:block;
+      animation:settleIn 200ms var(--ease) both;
+    }
+
+    @keyframes settleIn{
+      from{ opacity:0; transform:translateY(5px); }
+      to{ opacity:1; transform:none; }
+    }
+
+    /* Search */
+    .searchField{
+      position:relative;
+      width:100%;
+    }
+
+    .searchIcon{
+      position:absolute;
+      left:18px;
+      top:50%;
+      width:19px;
+      height:19px;
+      transform:translateY(-50%);
+      color:var(--muted);
+      pointer-events:none;
+      transition:color 160ms var(--ease);
+    }
+
+    .searchInput{
+      width:100%;
+      height:58px;
+      margin:0;
+      border:1px solid var(--line-strong);
+      border-radius:var(--r-lg);
+      background:var(--surface-2);
+      color:var(--text);
+      font:inherit;
+      font-size:16.5px;
+      outline:none;
+      padding:0 48px 0 50px;
+      transition:border-color 180ms var(--ease), box-shadow 180ms var(--ease), background 180ms var(--ease), transform 180ms var(--ease);
+    }
+
+    .searchInput::placeholder{ color:var(--faint); }
+
+    .searchInput:focus{
+      background:var(--surface-3);
+      border-color:var(--focus);
+      box-shadow:0 0 0 4px var(--focus-wash), 0 14px 34px rgba(0,0,0,.34);
+      transform:translateY(-1px);
+    }
+
+    .searchInput:focus ~ .searchIcon{ color:#b7c0ff; }
+
+    .searchInput:disabled{ opacity:.5; cursor:not-allowed; }
+
+    .searchClear{
+      position:absolute;
+      right:10px;
+      top:50%;
+      width:34px;
+      height:34px;
+      transform:translateY(-50%);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      border:0;
+      background:transparent;
+      color:#c7cbd1;
+      padding:0;
+      cursor:pointer;
+      border-radius:50%;
+      font-size:20px;
+      line-height:1;
+      transition:background 140ms var(--ease);
+    }
+
+    .searchClear:hover{ background:var(--surface-4); }
+    .searchClear.show{ display:flex; }
+
+    .searchSpinner{
+      position:absolute;
+      right:14px;
+      top:50%;
+      width:17px;
+      height:17px;
+      transform:translateY(-50%);
+      display:none;
+      border:2px solid rgba(255,255,255,.16);
+      border-top-color:#b8c0ff;
+      border-radius:50%;
+      animation:spin .75s linear infinite;
+    }
+
+    .searchSpinner.show{ display:block; }
+
+    @keyframes spin{ to{ transform:translateY(-50%) rotate(360deg); } }
+
+    /* Suggestions panel — attached, elevated */
+    .suggestions{
+      position:absolute;
+      z-index:80;
+      top:calc(100% + 6px);
+      left:0;
+      right:0;
+      display:none;
+      overflow:hidden;
+      border:1px solid var(--line-strong);
+      border-radius:var(--r-lg);
+      background:#131519;
+      box-shadow:0 20px 50px rgba(0,0,0,.4);
+    }
+
+    .suggestions.show{
+      display:block;
+      animation:panelIn 170ms var(--ease) both;
+    }
+
+    @keyframes panelIn{
+      from{ opacity:0; transform:translateY(-4px) scale(.995); }
+      to{ opacity:1; transform:none; }
+    }
+
+    .suggestionRow{
+      width:100%;
+      min-height:58px;
+      display:flex;
+      align-items:center;
+      gap:12px;
+      padding:10px 15px;
+      border:0;
+      border-bottom:1px solid var(--line);
+      background:transparent;
+      color:var(--text);
+      text-align:left;
+      cursor:pointer;
+      transition:background 120ms var(--ease);
+    }
+
+    .suggestionRow:last-child{ border-bottom:0; }
+    .suggestionRow:hover, .suggestionRow:focus-visible{ background:rgba(255,255,255,.05); outline:none; }
+    .suggestionRow:active{ background:rgba(255,255,255,.07); }
+
+    .suggestionIcon{
+      width:32px; height:32px; flex:0 0 32px;
+      display:grid; place-items:center;
+      border-radius:50%;
+      background:var(--surface-4);
+      color:#d7d9dc;
+    }
+
+    .suggestionIcon svg{ width:15px; height:15px; }
+    .suggestionText{ min-width:0; }
+    .suggestionName{ color:#f4f4f2; font-size:14.5px; font-weight:640; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .suggestionAddr{ margin-top:2px; color:var(--muted); font-size:12.5px; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+    .suggestionEmpty{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:16px 15px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    /* Inline status banners — only shown when they carry real information */
+    .banner{
+      display:none;
+      align-items:flex-start;
+      gap:9px;
+      margin-top:12px;
+      padding:11px 13px;
+      border-radius:var(--r-md);
+      font-size:12.5px;
+      line-height:1.45;
+    }
+
+    .banner.show{ display:flex; animation:settleIn 160ms var(--ease) both; }
+    .banner svg{ width:15px; height:15px; flex:0 0 auto; margin-top:1px; }
+
+    .banner.err{ color:#ecb1b7; background:var(--danger-wash); border:1px solid rgba(255,143,153,.18); }
+    .banner.err svg{ stroke:var(--danger); }
+
+    .banner.warn{ color:#f0d29a; background:var(--warn-wash); border:1px solid rgba(232,182,77,.2); }
+    .banner.warn svg{ stroke:var(--warn); }
+
+    .banner.hint{ color:var(--muted); background:var(--surface-2); border:1px solid var(--line); }
+    .banner.hint svg{ stroke:var(--faint); }
+
+    /* ---------- Selected-business card ---------- */
+    .bizCard{
+      padding:18px;
+      border:1px solid var(--line-strong);
+      border-radius:var(--r-lg);
+      background:var(--surface-2);
+    }
+
+    .bizTop{
+      display:flex;
+      align-items:flex-start;
+      gap:12px;
+    }
+
+    .bizGlyph{
+      width:38px; height:38px; flex:0 0 auto;
+      display:grid; place-items:center;
+      border-radius:50%;
+      background:var(--surface-4);
+      border:1px solid var(--line);
+    }
+
+    .bizGlyph svg{ width:17px; height:17px; stroke:#e7e9eb; stroke-width:1.8; }
+
+    .bizName{
+      color:var(--text);
+      font-size:17px;
+      line-height:1.28;
+      font-weight:660;
+      letter-spacing:-.015em;
+      overflow-wrap:anywhere;
+    }
+
+    .bizAddr{
+      margin-top:3px;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.45;
+      overflow-wrap:anywhere;
+    }
+
+    .bizChange{
+      flex:0 0 auto;
+      height:30px;
+      padding:0 10px;
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:transparent;
+      color:var(--faint);
+      font-size:11.5px;
+      font-weight:620;
+      cursor:pointer;
+      transition:background 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+    }
+
+    .bizChange:hover{ color:var(--text); background:var(--surface-3); border-color:var(--line-strong); }
+
+    .bizPid{
+      margin-top:12px;
+      padding-top:12px;
+      border-top:1px solid var(--line);
+      color:var(--faint);
+      font-size:11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow-wrap:anywhere;
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn{
+      min-height:48px;
+      width:100%;
+      padding:0 16px;
+      border:1px solid transparent;
+      border-radius:var(--r-md);
+      background:#f1f1ee;
+      color:#0a0b0d;
+      font-size:14px;
+      font-weight:660;
+      cursor:pointer;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      transition:transform 150ms var(--ease), background 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), opacity 150ms var(--ease);
+    }
+
+    .btn:hover{ background:#ffffff; }
+    .btn:active{ transform:scale(.985); }
+    .btn:disabled{ opacity:.4; cursor:not-allowed; transform:none; }
+
+    .btn.secondary{
+      color:#c7cbd1;
+      background:transparent;
+      border-color:var(--line-strong);
+    }
+
+    .btn.secondary:hover{ color:var(--text); background:var(--surface-3); border-color:var(--line-strong); }
+
+    .btn.ghost{
+      color:var(--muted);
+      background:var(--surface-2);
+      border-color:var(--line);
+    }
+
+    .btn.ghost:hover{ color:var(--text); background:var(--surface-3); }
+
+    .btn.accent{
+      background:var(--accent);
+      color:#062017;
+    }
+
+    .btn.accent:hover{ background:var(--accent-strong); }
+
+    .btn.copied{
+      background:var(--accent);
+      color:#062017;
+    }
+
+    .btnRow{ display:flex; gap:9px; }
+    .btnRow .btn{ flex:1; }
+
+    .topGap{ margin-top:14px; }
+    .midGap{ margin-top:10px; }
+
+    /* ---------- Generated result ---------- */
+    .resultCard{
+      padding:18px;
+      border:1px solid var(--line-strong);
+      border-radius:var(--r-lg);
+      background:var(--surface-2);
+    }
+
+    .resultHead{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+      padding-bottom:14px;
+      margin-bottom:14px;
+      border-bottom:1px solid var(--line);
+    }
+
+    .resultHeadText{ min-width:0; }
+
+    .resultLabel{
+      display:flex;
+      align-items:center;
+      gap:6px;
+      color:var(--accent);
+      font-size:11.5px;
+      font-weight:660;
+      letter-spacing:.01em;
+    }
+
+    .resultLabel svg{ width:13px; height:13px; stroke:var(--accent); stroke-width:2.2; }
+
+    .resultBizName{
+      margin-top:4px;
+      color:var(--text);
+      font-size:15px;
+      font-weight:640;
+      line-height:1.3;
+      overflow-wrap:anywhere;
+    }
+
+    .resultBizAddr{
+      margin-top:2px;
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.4;
+      overflow-wrap:anywhere;
+    }
+
+    .linkFieldLabel{
+      margin-bottom:7px;
+      color:var(--faint);
+      font-size:11px;
+      font-weight:620;
+    }
+
+    .linkField{
+      width:100%;
+      padding:12px 13px;
+      border:1px solid var(--line);
+      border-radius:var(--r-md);
+      color:#c9cdd3;
+      background:var(--surface-1);
+      font:12px/1.55 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      overflow-wrap:anywhere;
+      word-break:break-word;
+      user-select:all;
+    }
+
+    .nfcRow{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+    }
+
+    .nfcRow svg{ width:15px; height:15px; stroke-width:2; }
+
+    .notice{
+      display:flex;
+      align-items:flex-start;
+      gap:8px;
+      margin-top:14px;
+      color:var(--faint);
+      font-size:11.5px;
+      line-height:1.5;
+    }
+
+    .notice svg{ width:14px; height:14px; flex:0 0 auto; margin-top:1px; stroke:#7a818a; }
+
+    /* ---------- Secondary stack (hidden during selected/generated) ---------- */
+    .secondaryStack{ margin-top:26px; }
+    .secondaryStack.hide{ display:none; }
+
+    .divider{ height:1px; background:var(--line); margin:0 0 22px; }
+
+    /* Advanced disclosure */
+    .disclosure{ margin-bottom:22px; }
+
+    .disclosureToggle{
+      width:100%;
+      min-height:44px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:0;
+      border:0;
+      background:transparent;
+      color:var(--muted);
+      cursor:pointer;
+      text-align:left;
+    }
+
+    .disclosureToggle:hover{ color:var(--text); }
+
+    .disclosureTitle{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:13px;
+      font-weight:620;
+      color:inherit;
+    }
+
+    .disclosureTitle svg{ width:14px; height:14px; stroke:currentColor; stroke-width:1.8; }
+
+    .chev{
+      width:15px; height:15px;
+      stroke:var(--faint);
+      transition:transform 180ms var(--ease);
+    }
+
+    .disclosureToggle[aria-expanded="true"] .chev{ transform:rotate(180deg); }
+
+    .disclosurePanel{
+      display:grid;
+      grid-template-rows:0fr;
+      opacity:0;
+      transition:grid-template-rows 200ms var(--ease), opacity 150ms var(--ease);
+    }
+
+    .disclosurePanel.open{ grid-template-rows:1fr; opacity:1; }
+
+    .disclosurePanelInner{ min-height:0; overflow:hidden; }
+
+    .advancedBox{
+      margin-top:12px;
+      padding:14px;
+      border:1px solid var(--line);
+      border-radius:var(--r-md);
+      background:var(--surface-2);
+    }
+
+    .advancedDesc{
+      margin:0 0 12px;
+      color:var(--muted);
+      font-size:12.5px;
+      line-height:1.5;
+    }
+
+    .manualRow{
+      display:grid;
+      grid-template-columns:minmax(0,1fr) auto;
+      gap:8px;
+    }
+
+    .manualRow .field{ height:44px; }
+    .manualRow .btn{ width:auto; min-width:104px; min-height:44px; }
+
+    @media (max-width:480px){
+      .manualRow{ grid-template-columns:1fr; }
+      .manualRow .btn{ width:100%; }
+    }
+
+    /* Recent */
+    .recent{ margin-bottom:4px; }
+    .recent[hidden]{ display:none; }
+
+    .recentToggle{
+      width:100%;
+      min-height:44px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      padding:0;
+      border:0;
+      background:transparent;
+      color:var(--muted);
+      cursor:pointer;
+      text-align:left;
+    }
+
+    .recentToggle:hover{ color:var(--text); }
+
+    .recentToggleText{ display:flex; align-items:baseline; gap:8px; min-width:0; }
+    .recentToggleTitle{ font-size:13px; font-weight:620; color:inherit; }
+    .recentCount{ color:var(--faint); font-size:11.5px; font-weight:600; }
+    .recentToggle[aria-expanded="true"] .chev{ transform:rotate(180deg); }
+
+    .recentPanel{
+      display:grid;
+      grid-template-rows:0fr;
+      opacity:0;
+      transition:grid-template-rows 220ms var(--ease), opacity 160ms var(--ease);
+    }
+
+    .recentPanel.open{ grid-template-rows:1fr; opacity:1; }
+    .recentPanelInner{ min-height:0; overflow:hidden; }
+
+    .recentPanelTop{
+      display:flex;
+      align-items:center;
+      justify-content:flex-end;
+      padding:10px 0 6px;
+    }
+
+    .recentItem{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:11px 0;
+      border-top:1px solid var(--line);
+      cursor:pointer;
+      transition:opacity 120ms var(--ease);
+    }
+
+    .recentItem:hover{ opacity:.85; }
+
+    .recentText{ min-width:0; }
+    .recentName{ color:#dfe1e4; font-size:13px; font-weight:610; line-height:1.3; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .recentAddr{ margin-top:2px; color:var(--faint); font-size:11.5px; line-height:1.35; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+    .recentCopyBtn{
+      flex:0 0 auto;
+      width:32px; height:32px;
+      display:grid; place-items:center;
+      border:1px solid var(--line);
+      border-radius:9px;
+      background:transparent;
+      color:var(--muted);
+      cursor:pointer;
+      transition:background 140ms var(--ease), border-color 140ms var(--ease), color 140ms var(--ease);
+    }
+
+    .recentCopyBtn svg{ width:14px; height:14px; stroke-width:2; }
+    .recentCopyBtn:hover{ color:var(--text); background:var(--surface-3); border-color:var(--line-strong); }
+    .recentCopyBtn.copied{ color:var(--accent); border-color:rgba(103,217,160,.4); background:var(--accent-wash); }
+
+    /* ---------- Reduced motion ---------- */
+    @media (prefers-reduced-motion: reduce){
+      *, *::before, *::after{
+        animation-duration:.01ms !important;
+        animation-iteration-count:1 !important;
+        transition-duration:.01ms !important;
+      }
+    }
+
+  </style>
+</head>
+<body>
+
+  <main class="shell">
+    <header class="appbar">
+      <div class="brand">
+        <div class="brandmark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M8 8.5a5 5 0 0 1 0 7M11 6a8 8 0 0 1 0 12M5 11a2 2 0 0 1 0 2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brandname">TapReview</div>
+      </div>
+
+      <button class="iconbtn" id="settingsBtn" type="button"
+        aria-label="Open settings" aria-controls="settings" aria-expanded="false" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </header>
+
+    <section class="settings" id="settings" aria-label="Settings">
+      <div class="settingsHead">
+        <div>
+          <div class="eyebrow">Settings</div>
+          <div class="settingsTitle">Google API key</div>
+        </div>
+        <button class="mini" id="closeSettings" type="button" aria-label="Close settings">Done</button>
+      </div>
+
+      <label class="fieldLabel" for="apiKey">API key</label>
+      <div class="stack8">
+        <input class="field" id="apiKey" type="password" autocomplete="off"
+          placeholder="Paste your Google Maps API key" aria-describedby="apiHelp" />
+        <button class="btn" id="saveKey" type="button">Save key</button>
+        <button class="btn secondary" id="clearKey" type="button">Remove saved key</button>
+      </div>
+
+      <div class="securityNote" id="apiHelp">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <path d="M12 3 5 6v5c0 4.7 2.8 8 7 10 4.2-2 7-5.3 7-10V6l-7-3Z"/>
+          <path d="m9.4 12 1.8 1.8 3.6-4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Your browser stores this key and sends it to Google Maps to enable search. Use a website- and API-restricted browser key.</span>
+      </div>
+    </section>
+
+    <section class="hero">
+      <h1>Create a review link</h1>
+      <p class="heroSub">Find a Google Business Profile and create a direct review link.</p>
+    </section>
+
+    <div class="stage">
+
+      <!-- Stage 1: search -->
+      <div class="stagePanel active" id="stageSearch">
+        <div class="searchField" id="searchFieldWrap">
+          <svg class="searchIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.6-3.6"></path>
+          </svg>
+          <input class="searchInput" id="placeSearchInput" type="search" autocomplete="off" autocorrect="off"
+            autocapitalize="off" spellcheck="false" placeholder="Add your API key to enable search"
+            aria-label="Search business" disabled />
+          <div class="searchSpinner" id="searchSpinner" aria-hidden="true"></div>
+          <button class="searchClear" id="placeSearchClear" type="button" aria-label="Clear search">&times;</button>
+          <div class="suggestions" id="placeSuggestions" role="listbox"></div>
+        </div>
+
+        <div class="banner" id="statusBanner" role="status" aria-live="polite">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M12 10v6m0-9.2v.2" stroke-linecap="round"/></svg>
+          <span id="statusBannerText"></span>
+        </div>
+      </div>
+
+      <!-- Stage 2: business selected -->
+      <div class="stagePanel" id="stageSelected">
+        <div class="bizCard">
+          <div class="bizTop">
+            <div class="bizGlyph" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+            </div>
+            <div style="flex:1;min-width:0;">
+              <div class="bizName" id="selBizName"></div>
+              <div class="bizAddr" id="selBizAddr"></div>
+              <div class="bizAddr mapsAttribution" id="selectedAttribution" translate="no"></div>
+            </div>
+            <button class="bizChange" id="selChange" type="button">Change</button>
+          </div>
+        </div>
+        <button class="btn accent topGap" id="createLinkBtn" type="button">Create Review Link</button>
+      </div>
+
+      <!-- Stage 3: link generated -->
+      <div class="stagePanel" id="stageGenerated">
+        <div class="resultCard">
+          <div class="resultHead">
+            <div class="resultHeadText">
+              <div class="resultLabel">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m5 12 4.2 4.2L19 6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Review link ready</span>
+              </div>
+              <div class="resultBizName" id="genBizName"></div>
+              <div class="resultBizAddr" id="genBizAddr"></div>
+              <div class="resultBizAddr mapsAttribution" id="generatedAttribution" translate="no"></div>
+            </div>
+            <button class="bizChange" id="genChange" type="button">New search</button>
+          </div>
+
+          <div class="linkFieldLabel">Review link</div>
+          <div class="linkField" id="reviewUrl"></div>
+
+          <button class="btn accent topGap" id="copyLink" type="button">Copy Review Link</button>
+          <div class="btnRow midGap">
+            <button class="btn secondary" id="openLink" type="button">Open Link</button>
+            <button class="btn secondary" id="copyNfc" type="button">
+              <span class="nfcRow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3" stroke-linecap="round"/></svg>
+                Copy to NFC Tools
+              </span>
+            </button>
+          </div>
+
+          <div class="bizPid" id="genPlaceId"></div>
+
+          <div class="notice">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/><path d="M12 10v6m0-9.2v.2" stroke-linecap="round"/></svg>
+            <span>NFC Tools &rarr; Write &rarr; Add a record &rarr; URL/URI.</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="secondaryStack" id="secondaryStack">
+      <div class="divider"></div>
+
+      <div class="disclosure">
+        <button class="disclosureToggle" id="advToggle" type="button" aria-expanded="false" aria-controls="advPanel">
+          <span class="disclosureTitle">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 21v-7M4 10V3M12 21v-11M12 6V3M20 21v-5M20 12V3M1 14h6M9 6h6M17 16h6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Advanced &mdash; use a Place ID directly
+          </span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="m7 9 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="disclosurePanel" id="advPanel">
+          <div class="disclosurePanelInner">
+            <div class="advancedBox">
+              <p class="advancedDesc">Already have a Google Place ID? Paste it here to create the same review link without searching.</p>
+              <label class="fieldLabel" for="manualId">Place ID</label>
+              <div class="manualRow">
+                <input class="field" id="manualId" autocomplete="off" autocorrect="off"
+                  autocapitalize="off" spellcheck="false" placeholder="ChIJ&hellip;" />
+                <button class="btn secondary" id="manualGo" type="button">Generate</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <section class="recent" id="recentSection" hidden>
+        <button class="recentToggle" id="recentToggle" type="button" aria-expanded="false" aria-controls="recentPanel">
+          <span class="recentToggleText">
+            <span class="recentToggleTitle">Recent</span>
+            <span class="recentCount" id="recentCount"></span>
+          </span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="m7 9 5 5 5-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div class="recentPanel" id="recentPanel">
+          <div class="recentPanelInner">
+            <div class="recentPanelTop">
+              <button class="mini" id="clearRecent" type="button">Clear</button>
+            </div>
+            <div id="recentList"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+<script>
+const $ = s => document.querySelector(s);
+const state = { place:null, view:'search' };
+const reviewLink = id => `https://search.google.com/local/writereview?placeid=${encodeURIComponent(id)}`;
+const recentKey = 'tapreview_recent';
+const browserKey = 'tapreview_google_key';
+
+function showMapsAttribution(element, place){
+  element.replaceChildren();
+  if(!place) return;
+  const label = document.createElement('span');
+  label.translate = false;
+  label.textContent = 'Google Maps';
+  element.append(label);
+  for(const attribution of place.attributions || []){
+    if(!attribution.provider) continue;
+    element.append(document.createTextNode(' · ' + attribution.provider));
+  }
+}
+
+/* ---------------- status banner ---------------- */
+function showBanner(kind, msg){
+  const el = $('#statusBanner');
+  el.className = 'banner show ' + kind;
+  $('#statusBannerText').textContent = msg;
+}
+function hideBanner(){
+  const el = $('#statusBanner');
+  el.className = 'banner';
+  $('#statusBannerText').textContent = '';
+}
+
+/* ---------------- copy helper ---------------- */
+async function copyText(text, button, normalLabel, normalHTML){
+  try{
+    await navigator.clipboard.writeText(text);
+  }catch{
+    const ta=document.createElement('textarea');
+    ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta);
+    try{
+      ta.focus();
+      ta.select();
+      if(!document.execCommand('copy')) throw new Error('Clipboard unavailable');
+    }catch{
+      window.alert('Could not copy the review link. Select and copy the link manually.');
+      return false;
+    }finally{
+      ta.remove();
+    }
+  }
+  button.classList.add('copied');
+  button.innerHTML = '&#10003; Copied';
+  window.setTimeout(()=>{
+    button.innerHTML = normalHTML || normalLabel;
+    button.classList.remove('copied');
+  }, 1200);
+  return true;
+}
+
+/* ---------------- view / stage management ---------------- */
+function setView(view){
+  state.view = view;
+  $('#stageSearch').classList.toggle('active', view==='search');
+  $('#stageSelected').classList.toggle('active', view==='selected');
+  $('#stageGenerated').classList.toggle('active', view==='generated');
+  $('#secondaryStack').classList.toggle('hide', view!=='search');
+  if(view!=='search') hideBanner();
+}
+
+function goSearch(){
+  setView('search');
+  window.scrollTo({top:0, behavior:'smooth'});
+  const input = $('#placeSearchInput');
+  if(input && !input.disabled) window.setTimeout(()=>input.focus(), 160);
+}
+
+function showSelected(place){
+  state.place = place;
+  $('#selBizName').textContent = place.displayName || 'Selected place';
+  $('#selBizAddr').textContent = place.formattedAddress || '';
+  showMapsAttribution($('#selectedAttribution'), place);
+  setView('selected');
+}
+
+function showGenerated(place, fromGoogle = false){
+  state.place = place;
+  const name = place.displayName || 'Selected place';
+  const address = place.formattedAddress || '';
+  const url = reviewLink(place.id);
+
+  $('#genBizName').textContent = name;
+  $('#genBizAddr').textContent = address;
+  showMapsAttribution($('#generatedAttribution'), fromGoogle ? place : null);
+  $('#reviewUrl').textContent = url;
+  $('#genPlaceId').textContent = 'Place ID · ' + place.id;
+  setView('generated');
+  saveRecent(place.id);
+  if(window.innerWidth > 700){
+    $('#stageGenerated').scrollIntoView({behavior:'smooth', block:'start'});
+  }
+}
+
+/* ---------------- recent ---------------- */
+function recentIds(){
+  try{
+    const stored = localStorage.getItem(recentKey);
+    if(stored === null) return [];
+    const entries = JSON.parse(stored);
+    const ids = Array.isArray(entries)
+      ? entries.map(item => typeof item === 'string' ? item : item?.id)
+        .filter(id => typeof id === 'string' && id.length > 0).slice(0, 10)
+      : [];
+    const sanitized = JSON.stringify(ids);
+    if(stored !== sanitized) localStorage.setItem(recentKey, sanitized);
+    return ids;
+  }catch{
+    return [];
+  }
+}
+
+function saveRecent(id){
+  const ids = [id, ...recentIds().filter(saved => saved !== id)].slice(0, 10);
+  try{ localStorage.setItem(recentKey, JSON.stringify(ids)); }catch{ return; }
+  renderRecent();
+}
+
+function renderRecent(){
+  const list = recentIds();
+  const section = $('#recentSection'), wrap = $('#recentList'), count = $('#recentCount');
+  if(!list.length){
+    section.hidden = true;
+    wrap.innerHTML = '';
+    count.textContent = '';
+    setRecentOpen(false);
+    return;
+  }
+  section.hidden = false;
+  count.textContent = String(list.length);
+  wrap.innerHTML = '';
+  list.forEach(id=>{
+    const row = document.createElement('div');
+    row.className = 'recentItem';
+    row.setAttribute('role','button');
+    row.tabIndex = 0;
+
+    const text = document.createElement('div');
+    text.className = 'recentText';
+    text.innerHTML = '<div class="recentName"></div><div class="recentAddr"></div>';
+    text.querySelector('.recentName').textContent = 'Saved Place ID';
+    text.querySelector('.recentAddr').textContent = id;
+
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'recentCopyBtn';
+    copyBtn.setAttribute('aria-label','Copy review link');
+    copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    copyBtn.addEventListener('click', (e)=>{
+      e.stopPropagation();
+      copyText(reviewLink(id), copyBtn,
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>',
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>');
+    });
+
+    function openIt(){
+      showGenerated({id, displayName:'Saved Place ID'});
+    }
+    row.addEventListener('click', openIt);
+    row.addEventListener('keydown', e=>{ if(e.key==='Enter' || e.key===' '){ e.preventDefault(); openIt(); } });
+
+    row.append(text, copyBtn);
+    wrap.appendChild(row);
+  });
+}
+
+function setRecentOpen(open){
+  const toggle = $('#recentToggle'), panel = $('#recentPanel');
+  if(!toggle || !panel) return;
+  toggle.setAttribute('aria-expanded', String(open));
+  panel.classList.toggle('open', open);
+}
+
+/* ---------------- Google Places ---------------- */
+let sessionToken = null;
+let requestSeq = 0;
+let acTimer = null;
+
+function newSession(){
+  if(window.google?.maps?.places?.AutocompleteSessionToken){
+    sessionToken = new google.maps.places.AutocompleteSessionToken();
+  }
+}
+
+function closeSuggestions(){
+  $('#placeSuggestions').classList.remove('show');
+  $('#placeSuggestions').innerHTML = '';
+}
+
+function renderSuggestions(suggestions, query){
+  const el = $('#placeSuggestions');
+  el.innerHTML = '';
+  const usable = suggestions.filter(s => s.placePrediction).slice(0, 5);
+
+  if(!usable.length){
+    const empty = document.createElement('div');
+    empty.className = 'suggestionEmpty';
+    empty.textContent = `No businesses found for “${query}”`;
+    el.append(empty);
+    el.classList.add('show');
+    return;
+  }
+
+  usable.forEach(suggestion=>{
+    const prediction = suggestion.placePrediction;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'suggestionRow';
+    button.setAttribute('role','option');
+    const main = prediction.mainText?.toString() || prediction.text?.toString() || 'Place';
+    const secondary = prediction.secondaryText?.toString() || '';
+    button.innerHTML = `
+      <span class="suggestionIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg></span>
+      <span class="suggestionText"><div class="suggestionName"></div><div class="suggestionAddr"></div></span>`;
+    button.querySelector('.suggestionName').textContent = main;
+    button.querySelector('.suggestionAddr').textContent = secondary;
+    button.addEventListener('click', async ()=>{
+      try{
+        closeSuggestions();
+        hideBanner();
+        showBanner('hint', 'Loading place details…');
+        const place = prediction.toPlace();
+        await place.fetchFields({fields:['id','displayName','formattedAddress','attributions']});
+        hideBanner();
+        showSelected(place);
+        newSession();
+      }catch(err){
+        console.error(err);
+        newSession();
+        showBanner('err', 'Could not load that place. Check your API settings and try again.');
+      }
+    });
+    el.appendChild(button);
+  });
+  const attribution = document.createElement('div');
+  attribution.className = 'suggestionEmpty mapsAttribution';
+  showMapsAttribution(attribution, {});
+  el.append(attribution);
+  el.classList.add('show');
+}
+
+async function runAutocomplete(query, seq){
+  const spinner = $('#searchSpinner');
+  spinner.classList.add('show');
+  try{
+    const {AutocompleteSuggestion} = await google.maps.importLibrary('places');
+    const {suggestions} = await AutocompleteSuggestion.fetchAutocompleteSuggestions({
+      input: query,
+      sessionToken
+    });
+    if(seq !== requestSeq || $('#placeSearchInput').value.trim() !== query) return;
+    spinner.classList.remove('show');
+    renderSuggestions(suggestions, query);
+  }catch(err){
+    if(seq !== requestSeq) return;
+    spinner.classList.remove('show');
+    console.error(err);
+    closeSuggestions();
+    const msg = String(err?.message || '').toLowerCase();
+    if(msg.includes('quota') || msg.includes('over_query_limit') || msg.includes('rate')){
+      showBanner('warn', 'Google Places quota reached. Try again shortly, or check your API usage limits.');
+    } else {
+      showBanner('err', 'Search temporarily unavailable. Check your Google Places API key and restrictions.');
+    }
+  }
+}
+
+function wireSearchInput(){
+  const input = $('#placeSearchInput');
+  const clear = $('#placeSearchClear');
+  const wrap = $('#searchFieldWrap');
+
+  input.addEventListener('input', ()=>{
+    clearTimeout(acTimer);
+    requestSeq++;
+    const seq = requestSeq;
+    const query = input.value.trim();
+    clear.classList.toggle('show', query.length > 0);
+    closeSuggestions();
+    hideBanner();
+    $('#searchSpinner').classList.remove('show');
+
+    if(query.length === 0){ newSession(); return; }
+    if(query.length < 3) return;
+
+    acTimer = window.setTimeout(()=>runAutocomplete(query, seq), 320);
+  });
+
+  clear.addEventListener('click', ()=>{
+    clearTimeout(acTimer);
+    requestSeq++;
+    input.value = '';
+    clear.classList.remove('show');
+    closeSuggestions();
+    hideBanner();
+    $('#searchSpinner').classList.remove('show');
+    newSession();
+    input.focus();
+  });
+
+  input.addEventListener('keydown', e=>{ if(e.key === 'Escape') closeSuggestions(); });
+
+  document.addEventListener('pointerdown', e=>{
+    if(!wrap.contains(e.target)) closeSuggestions();
+  });
+}
+
+function loadGoogle(key){
+  if(!key){ return; }
+  if(window.google?.maps?.importLibrary){ initPlaces(); return; }
+
+  const params = new URLSearchParams({key, v:'weekly', loading:'async', callback:'tapReviewMapsReady'});
+  window.tapReviewMapsReady = () => { delete window.tapReviewMapsReady; initPlaces(); };
+  const script = document.createElement('script');
+  script.src = 'https://maps.googleapis.com/maps/api/js?' + params.toString();
+  script.async = true;
+  script.onerror = () => { delete window.tapReviewMapsReady; showBanner('err', 'Google Maps could not load. Check your key and connection.'); };
+  document.head.appendChild(script);
+
+}
+
+async function initPlaces(){
+  try{
+    showBanner('hint', 'Loading Google Places…');
+    await google.maps.importLibrary('places');
+    newSession();
+    const input = $('#placeSearchInput');
+    input.disabled = false;
+    input.placeholder = 'Search by business name or address';
+    hideBanner();
+    wireSearchInput();
+  }catch(err){
+    console.error(err);
+    showBanner('err', 'Google Places could not load. Check the API key, API restrictions, and that Maps JavaScript API + Places API (New) are enabled.');
+  }
+}
+
+/* ---------------- settings ---------------- */
+const settingsBtn = $('#settingsBtn');
+const settingsPanel = $('#settings');
+const closeSettingsBtn = $('#closeSettings');
+
+function setSettingsOpen(open){
+  settingsPanel.classList.toggle('show', open);
+  settingsBtn.setAttribute('aria-expanded', String(open));
+  if(open){
+    requestAnimationFrame(()=>{
+      settingsPanel.scrollIntoView({behavior:'smooth', block:'start'});
+      setTimeout(()=>$('#apiKey').focus({preventScroll:true}), 250);
+    });
+  }
+}
+
+settingsBtn.addEventListener('click', (e)=>{
+  e.preventDefault(); e.stopPropagation();
+  setSettingsOpen(!settingsPanel.classList.contains('show'));
+});
+closeSettingsBtn.addEventListener('click', ()=>setSettingsOpen(false));
+
+$('#saveKey').onclick = ()=>{
+  const key = $('#apiKey').value.trim();
+  if(!key) return;
+  try{
+    localStorage.setItem(browserKey, key);
+  }catch{
+    showBanner('err', 'Your browser blocked access to local storage. Use a Place ID or allow storage for this site.');
+    return;
+  }
+  setSettingsOpen(false);
+  location.reload();
+};
+
+$('#clearKey').onclick = ()=>{
+  try{ localStorage.removeItem(browserKey); }catch{ return; }
+  $('#apiKey').value = '';
+  alert('Saved key removed from this browser.');
+  location.reload();
+};
+
+/* ---------------- stage actions ---------------- */
+$('#createLinkBtn').addEventListener('click', ()=>{
+  if(!state.place) return;
+  showGenerated(state.place, true);
+});
+
+$('#selChange').addEventListener('click', goSearch);
+$('#genChange').addEventListener('click', goSearch);
+
+$('#copyLink').addEventListener('click', ()=>{
+  if(!state.place) return;
+  copyText(reviewLink(state.place.id), $('#copyLink'), 'Copy Review Link');
+});
+
+$('#openLink').addEventListener('click', ()=>{
+  if(!state.place) return;
+  window.open(reviewLink(state.place.id), '_blank', 'noopener');
+});
+
+$('#copyNfc').addEventListener('click', async ()=>{
+  if(!state.place) return;
+  const btn = $('#copyNfc');
+  const originalHTML = btn.innerHTML;
+  if(!await copyText(reviewLink(state.place.id), btn, 'Copy to NFC Tools', originalHTML)) return;
+  window.setTimeout(()=>{
+    window.location.href = 'shortcuts://run-shortcut?name=Open%20NFC%20Tools';
+  }, 250);
+});
+
+
+/* ---------------- generated-view swipe shortcut ---------------- */
+let swipeStartX = null;
+let swipeStartY = null;
+
+document.addEventListener('touchstart', (e)=>{
+  if(state.view !== 'generated' || e.touches.length !== 1) return;
+  const t = e.touches[0];
+  if(t.clientX < window.innerWidth - 56) return;
+  swipeStartX = t.clientX;
+  swipeStartY = t.clientY;
+}, {passive:true});
+
+document.addEventListener('touchend', (e)=>{
+  if(state.view !== 'generated' || swipeStartX === null || e.changedTouches.length !== 1){
+    swipeStartX = null;
+    swipeStartY = null;
+    return;
+  }
+  const t = e.changedTouches[0];
+  const dx = t.clientX - swipeStartX;
+  const dy = t.clientY - swipeStartY;
+  swipeStartX = null;
+  swipeStartY = null;
+
+  if(dx <= -80 && Math.abs(dx) > Math.abs(dy) * 1.25){
+    goSearch();
+  }
+}, {passive:true});
+
+/* ---------------- advanced / manual place id ---------------- */
+const advToggle = $('#advToggle');
+const advPanel = $('#advPanel');
+advToggle.addEventListener('click', ()=>{
+  const isOpen = advToggle.getAttribute('aria-expanded') === 'true';
+  advToggle.setAttribute('aria-expanded', String(!isOpen));
+  advPanel.classList.toggle('open', !isOpen);
+});
+
+$('#manualGo').onclick = ()=>{
+  const id = $('#manualId').value.trim();
+  if(!id) return;
+  showGenerated({id, displayName:'Manual Place ID', formattedAddress:''});
+};
+
+$('#manualId').addEventListener('keydown', e=>{
+  if(e.key === 'Enter') $('#manualGo').click();
+});
+
+/* ---------------- recent controls ---------------- */
+$('#recentToggle').onclick = ()=>{
+  const isOpen = $('#recentToggle').getAttribute('aria-expanded') === 'true';
+  setRecentOpen(!isOpen);
+};
+
+$('#clearRecent').onclick = ()=>{
+  try{ localStorage.removeItem(recentKey); }catch{ return; }
+  renderRecent();
+};
+
+/* ---------------- boot ---------------- */
+renderRecent();
+setView('search');
+let savedKey = '';
+try{ savedKey = localStorage.getItem(browserKey) || ''; }catch{}
+if(!savedKey){
+  setSettingsOpen(true);
+  showBanner('hint', 'Add your Google API key in Settings to enable search.');
+} else {
+  $('#apiKey').value = savedKey;
+  loadGoogle(savedKey);
+}
+</script>
+</body>
+</html>

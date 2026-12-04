@@ -1,27 +1,37 @@
 # TapReview
 
-A static, mobile-first tool for finding a business and generating a Google review URL to copy into NFC-writing tools. Use a Google Place ID directly or look up a business with Google Places. Write the resulting link to a tag using your NFC-writing app.
+[![Source checks](https://github.com/MYHCODER/tapreview/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/MYHCODER/tapreview/actions/workflows/checks.yml) · [Releases](https://github.com/MYHCODER/tapreview/releases) · [MIT License](LICENSE)
+
+<img src="icon-192.png" alt="" width="88" align="right">
+
+Generate and copy a direct Google review link for use with an NFC tag. Enter an existing Google Place ID or look up a business with Google Places.
 
 ## Run locally
 
-From the repository directory, run `python3 -m http.server --bind 127.0.0.1 8000` and open `http://localhost:8000`. For iPhone use, deploy the static files over HTTPS and use Safari’s Add to Home Screen action.
+From the repository directory, run:
 
-## Google Maps
+```sh
+python3 -m http.server --bind 127.0.0.1 8000
+```
 
-Search requires your own browser key with billing, Maps JavaScript API, and Places API (New). Apply both website and API restrictions and set quotas. The browser stores the key locally and sends the key and search requests to Google. Use a browser key dedicated to this app. [Google Maps key security guidance](https://developers.google.com/maps/api-security-best-practices)
+Open [localhost:8000](http://localhost:8000). In **Advanced**, enter a Place ID and select **Generate**. Copy the link into your NFC-writing app as a URL record. On iPhone, a deployment over HTTPS can be added to the Home Screen from Safari.
 
-Recent links store up to ten Place IDs in the browser. Tap **Clear** under **Recent** to delete them. Use **Remove saved key** in settings to delete the key. The app displays Google-provided names and addresses during the current session.
+## Enable business search
 
-Use **Advanced** to generate a link from a Place ID directly. This works without a key. Opening the resulting link takes you to Google.
+Use a dedicated Google Maps browser key with billing, Maps JavaScript API, and Places API (New). Restrict the key to allowed websites and the required APIs, and set quotas. Add the key in **Settings**. The browser saves the key locally and sends it and the search requests to Google. [Google Maps key security guidance](https://developers.google.com/maps/api-security-best-practices)
 
-Hosts that enable Google Places should publish deployment-specific terms of use and a privacy policy and follow Google’s Maps content and attribution rules. [Maps JavaScript API policies](https://developers.google.com/maps/documentation/javascript/policies)
+TapReview stores up to ten recent Place IDs. Tap **Clear** under **Recent** to delete them, or **Remove saved key** in Settings to delete the browser key. Google-provided names and addresses stay in the current session.
 
-The app generates review links and copies them to your clipboard; writing an actual NFC tag requires a compatible external tool. The optional NFC Tools shortcut requires a locally configured shortcut. Google services and NFC behavior require real-device testing.
+If you deploy a site with Places enabled, publish its terms of use and privacy policy and follow Google’s content and attribution rules. [Maps JavaScript API policies](https://developers.google.com/maps/documentation/javascript/policies)
 
-`debug.html` displays local browser diagnostics. Redact the origin, path, and browser information before sharing diagnostic output. Run `python3 tests/check_static.py` with Python and Node.js to validate the static files.
+## Checks
 
-See `README.txt` for the icon update history.
+Run `python3 tests/check_static.py` with Python and Node.js. Live Places search and NFC writing require a configured Google Cloud project and a compatible device. The optional NFC Tools shortcut also needs a shortcut configured on the device.
 
-## Development and license
+`debug.html` displays local browser diagnostics. Redact the origin, path, and browser information before sharing diagnostic output. See [the icon update history](README.txt) for the earlier iPhone icon change.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md). This project’s source and bundled assets are available under the [MIT License](LICENSE). No affiliation with Apple, Google, Microsoft, or other vendors is implied.
+## Contributing and license
+
+See the [contribution guide](CONTRIBUTING.md) for development and the [security policy](SECURITY.md) for private reporting.
+
+Created by [MYHCODER](https://github.com/MYHCODER). Source and bundled assets are available under the [MIT License](LICENSE).
